@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORO MANTRA | Inventory System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="loading-content">
+            <div class="logo">
+                <i class="fas fa-gem"></i>
+                <h1>ORO MANTRA</h1>
+            </div>
+            <div class="spinner"></div>
+            <p>Loading Inventory System...</p>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="app" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-gem"></i>
+                <h2>ORO MANTRA</h2>
+            </div>
+
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div>
+                    <h4>Inventory Manager</h4>
+                    <p>Administrator</p>
+                </div>
+            </div>
+
+            <nav>
+                <a href="#dashboard" class="nav-btn active" data-page="dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="#inventory" class="nav-btn" data-page="inventory">
+                    <i class="fas fa-boxes"></i> Inventory
+                </a>
+                <a href="#reports" class="nav-btn" data-page="reports">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a>
+                <a href="#settings" class="nav-btn" data-page="settings">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="theme-toggle">
+                    <i class="fas fa-moon"></i>
+                    <label class="switch">
+                        <input type="checkbox" id="themeSwitch">
+                        <span class="slider"></span>
+                    </label>
+                    <i class="fas fa-sun"></i>
+                </div>
+                <div class="status" id="status">
+                    <i class="fas fa-wifi"></i> Online
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-btn" id="menuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+
+                <div class="header-right">
+                    <div class="search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchBox" placeholder="Search items...">
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn-icon" id="notifyBtn" data-count="0">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                        <button class="btn-icon" id="syncBtn">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <button class="btn-primary" id="addBtn">
+                            <i class="fas fa-plus"></i> Add Item
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content">
+                <!-- Dashboard -->
+                <div class="page active" id="dashboardPage">
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #4f46e5;">
+                                <i class="fas fa-boxes"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalItems">0</h3>
+                                <p>Total Items</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #10b981;">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="inStock">0</h3>
+                                <p>In Stock</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #f59e0b;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="lowStock">0</h3>
+                                <p>Low Stock</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #ef4444;">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="outOfStock">0</h3>
+                                <p>Out of Stock</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-content">
+                        <div class="card">
+                            <h3>Stock Overview</h3>
+                            <canvas id="stockChart"></canvas>
+                        </div>
+
+                        <div class="card">
+                            <h3>Low Stock Alerts</h3>
+                            <div class="alerts" id="alertsList">
+                                <!-- Alerts will appear here -->
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Top 5 Items</h3>
+                            <div class="top-items" id="topItemsList">
+                                <!-- Top items will appear here -->
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Quick Actions</h3>
+                            <div class="quick-actions">
+                                <button class="action-btn" id="exportBtn">
+                                    <i class="fas fa-file-export"></i>
+                                    <span>Export Excel</span>
+                                </button>
+                                <button class="action-btn" id="printBtn">
+                                    <i class="fas fa-print"></i>
+                                    <span>Print Report</span>
+                                </button>
+                                <button class="action-btn" id="backupBtn">
+                                    <i class="fas fa-database"></i>
+                                    <span>Backup Data</span>
+                                </button>
+                                <button class="action-btn" id="addMultipleBtn">
+                                    <i class="fas fa-plus-circle"></i>
+                                    <span>Add Multiple</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory Page -->
+                <div class="page" id="inventoryPage">
+                    <div class="page-header">
+                        <h2>Inventory Items</h2>
+                        <div class="controls">
+                            <select id="stockFilter" class="filter">
+                                <option value="">All Stock</option>
+                                <option value="in">In Stock</option>
+                                <option value="low">Low Stock</option>
+                                <option value="out">Out of Stock</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Item Name</th>
+                                    <th>Stock</th>
+                                    <th>Min</th>
+                                    <th>Price</th>
+                                    <th>Value</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTable">
+                                <!-- Items will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div class="page" id="reportsPage">
+                    <div class="page-header">
+                        <h2>Inventory Reports</h2>
+                        <button class="btn-primary" id="generateReportBtn">
+                            <i class="fas fa-chart-pie"></i> Generate Report
+                        </button>
+                    </div>
+
+                    <div class="reports-content">
+                        <div class="card">
+                            <h3>Summary Report</h3>
+                            <div class="report-summary" id="reportSummary">
+                                <!-- Summary will appear here -->
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Stock Value Analysis</h3>
+                            <div class="value-analysis" id="valueAnalysis">
+                                <!-- Value analysis will appear here -->
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3>Stock Movement</h3>
+                            <canvas id="movementChart"></canvas>
+                        </div>
+
+                        <div class="card">
+                            <h3>Export Options</h3>
+                            <div class="export-options">
+                                <button class="export-btn" id="exportCSVBtn">
+                                    <i class="fas fa-file-csv"></i> Export CSV
+                                </button>
+                                <button class="export-btn" id="exportPDFBtn">
+                                    <i class="fas fa-file-pdf"></i> Export PDF
+                                </button>
+                                <button class="export-btn" id="exportExcelBtn">
+                                    <i class="fas fa-file-excel"></i> Export Excel
+                                </button>
+                                <button class="export-btn" id="printReportBtn">
+                                    <i class="fas fa-print"></i> Print Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div class="page" id="settingsPage">
+                    <div class="settings">
+                        <h2>Settings</h2>
+
+                        <div class="setting-section">
+                            <h3>Google Sheets Setup</h3>
+                            <div class="form-group">
+                                <label>Google Sheet ID:</label>
+                                <input type="text" id="sheetId" placeholder="Enter Sheet ID">
+                                <small>19fVINvE8x6gpprhrs8IJLrX0_cqP517w12Q2YNrQj-k</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Web App URL:</label>
+                                <input type="text" id="webAppUrl" placeholder="Paste Web App URL">
+                                <small>https://script.google.com/macros/s/AKfycbxmw5wvONj96REgwWO6TM7WIwSMWCxkpfnKwLya0COqUQYnQPtPJYX8wVsytJd47fQr/exec</small>
+                            </div>
+                            <button class="btn-primary" id="saveSheetBtn">
+                                <i class="fas fa-save"></i> Save & Test
+                            </button>
+                            <div id="connectionResult" style="margin-top: 15px; display: none;"></div>
+                        </div>
+
+                        <div class="setting-section">
+                            <h3>Inventory Settings</h3>
+                            <div class="form-group">
+                                <label>Low Stock Alert (%):</label>
+                                <input type="number" id="lowStockAlert" value="20" min="1" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label>Currency:</label>
+                                <select id="currency">
+                                    <option value="$">USD ($)</option>
+                                    <option value="₹">INR (₹)</option>
+                                    <option value="€">EUR (€)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="setting-section">
+                            <h3>Data Management</h3>
+                            <div class="data-buttons">
+                                <button class="btn-secondary" id="exportDataBtn">
+                                    <i class="fas fa-download"></i> Export Data
+                                </button>
+                                <button class="btn-secondary" id="importBtn">
+                                    <i class="fas fa-upload"></i> Import Data
+                                </button>
+                                <input type="file" id="importFile" accept=".json" style="display: none;">
+                                <button class="btn-danger" id="clearBtn">
+                                    <i class="fas fa-trash"></i> Clear Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div class="modal" id="itemModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Item</h3>
+                <button class="close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="itemForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Item Name *</label>
+                            <input type="text" id="itemName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>SKU Code</label>
+                            <input type="text" id="itemSku">
+                            <button type="button" class="btn-small" id="generateSkuBtn">
+                                Generate
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantity *</label>
+                            <input type="number" id="itemQty" value="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Min Stock</label>
+                            <input type="number" id="itemMin" value="10">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Price ($)</label>
+                            <input type="number" id="itemPrice" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Location/Section</label>
+                            <input type="text" id="itemLocation" placeholder="e.g., Shelf A1">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="itemDesc" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close">Cancel</button>
+                <button class="btn-primary" id="saveItemBtn">Save Item</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Panel -->
+    <div class="notifications" id="notificationsPanel">
+        <div class="notifications-header">
+            <h3>Notifications</h3>
+            <button class="btn-small" id="clearNotifBtn">Clear All</button>
+        </div>
+        <div class="notifications-list" id="notificationsList">
+            <!-- Notifications will appear here -->
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="google-sheets.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

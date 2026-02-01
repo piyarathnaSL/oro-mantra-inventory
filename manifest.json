@@ -1,0 +1,10 @@
+{
+    "name": "ORO MANTRA Inventory",
+    "short_name": "ORO MANTRA",
+    "description": "Professional Inventory Management System",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#4f46e5",
+    "orientation": "any"
+}
